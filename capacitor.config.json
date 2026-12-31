@@ -1,0 +1,12 @@
+{
+  "appId": "ma.pharmacie.app",
+  "appName": "Ma Pharmacie",
+  "webDir": "www",
+  "bundledWebRuntime": false,
+  "server": {
+    "androidScheme": "https"
+  },
+  "android": {
+    "allowMixedContent": true
+  }
+}
