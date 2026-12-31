@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>💊 Ma Pharmacie Pro</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Tahoma,Arial,sans-serif}
+body{background:#f0f4f8;color:#1e293b;padding-bottom:75px}
+header{background:linear-gradient(135deg,#0ea5e9,#0284c7);color:#fff;padding:12px 15px;text-align:center}
+header h1{font-size:1.2rem;margin-bottom:8px}
+.stats{display:flex;justify-content:space-around;font-size:.72rem}
+.stats b{display:block;font-size:1.05rem}
+main{padding:15px;max-width:900px;margin:0 auto}
+.tab{display:none}.tab.active{display:block}
+.card{background:#fff;border-radius:12px;padding:15px;box-shadow:0 1px 4px rgba(0,0,0,.08);margin-bottom:15px}
+.card h2{font-size:1rem;margin-bottom:12px;color:#0ea5e9}
+input,select{width:100%;padding:11px;border:1px solid #cbd5e1;border-radius:10px;font-size:15px;margin-bottom:10px;background:#fff}
+input:focus,select:focus{outline:none;border-color:#0ea5e9}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.btn{padding:11px 18px;border:none;border-radius:10px;font-size:15px;font-weight:600;cursor:pointer;margin-bottom:6px;color:#fff;width:100%}
+.b-blue{background:#0ea5e9}.b-green{background:#10b981}.b-red{background:#ef4444}.b-orange{background:#f59e0b}
+.b-sm{padding:7px 12px;font-size:13px;width:auto;margin:0 2px}
+.med-item{display:flex;justify-content:space-between;align-items:center;padding:11px;background:#f8fafc;border-radius:10px;margin-bottom:8px;gap:6px}
+.med-item .info{flex:1;min-width:0}
+.med-item .name{font-weight:600;font-size:.88rem;word-break:break-word}
+.med-item .meta{font-size:.72rem;color:#64748b;margin-top:3px}
+.badge{padding:3px 8px;border-radius:12px;font-size:.7rem;font-weight:600;white-space:nowrap}
+.badge-ok{background:#dcfce7;color:#166534}
+.badge-warn{background:#fef3c7;color:#92400e}
+.badge-danger{background:#fee2e2;color:#991b1b}
+nav{position:fixed;bottom:0;left:0;right:0;background:#fff;display:flex;justify-content:space-around;padding:6px 0;box-shadow:0 -2px 10px rgba(0,0,0,.1);border-top:1px solid #e2e8f0}
+nav button{background:transparent;border:none;font-size:.68rem;color:#64748b;cursor:pointer;padding:6px 8px;display:flex;flex-direction:column;align-items:center;gap:2px;flex:1}
+nav button.active{color:#0ea5e9;font-weight:600}
+nav button .icon{font-size:1.3rem}
+.empty{text-align:center;padding:30px;color:#94a3b8;font-size:.9rem}
+.total-box{background:#0ea5e9;color:#fff;padding:14px;border-radius:10px;text-align:center;font-size:1.1rem;font-weight:bold;margin:12px 0}
+.profit-box{background:#dcfce7;color:#166534;padding:10px;border-radius:10px;text-align:center;font-size:.95rem;font-weight:bold;margin-bottom:10px}
+.kpi-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.kpi{background:#fff;padding:12px;border-radius:10px;border-left:4px solid #0ea5e9;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+.kpi.green{border-color:#10b981}.kpi.orange{border-color:#f59e0b}.kpi.purple{border-color:#8b5cf6}
+.kpi .label{font-size:.72rem;color:#64748b}
+.kpi .value{font-size:1.15rem;font-weight:bold;margin-top:3px}
+.invoice-card{background:#f8fafc;padding:12px;border-radius:10px;margin-bottom:10px}
+.invoice-card .top{display:flex;justify-content:space-between;margin-bottom:8px;flex-wrap:wrap;gap:5px}
+.invoice-card .num{color:#0ea5e9;font-weight:bold;font-size:.9rem}
+.invoice-card .total{color:#10b981;font-weight:bold;font-size:1.05rem}
+#loginScreen{position:fixed;inset:0;background:linear-gradient(135deg,#0ea5e9,#0284c7);display:flex;align-items:center;justify-content:center;z-index:1000;padding:20px}
+.login-box{background:#fff;padding:30px 25px;border-radius:16px;width:100%;max-width:380px;text-align:center}
+.login-box h2{margin-bottom:5px;font-size:1.25rem}
+.hint{font-size:.75rem;color:#94a3b8;margin-top:12px}
+</style>
+</head>
+<body>
+<div id="loginScreen">
+<div class="login-box">
+<h2>💊 Ma Pharmacie Pro</h2>
+<p style="color:#64748b;margin:8px 0 20px">Veuillez vous connecter</p>
+<input id="loginUser" placeholder="Nom d'utilisateur" value="admin">
+<input id="loginPass" type="password" placeholder="Mot de passe" value="admin123">
+<button class="btn b-blue" onclick="doLogin()">🔐 Connexion</button>
+<div class="hint">admin / admin123</div>
+</div>
+</div>
+
+<header>
+<h1>💊 Ma Pharmacie Pro</h1>
+<div class="stats">
+<div><b id="stTotal">0</b><span>Médicaments</span></div>
+<div><b id="stLow">0</b><span>Stock faible</span></div>
+<div><b id="stSales">0</b><span>Ventes du jour</span></div>
+<div><b id="stProfit">0</b><span>Bénéfices</span></div>
+</div>
+</header>
+
+<main>
+<div id="tab-dash" class="tab active">
+<div class="kpi-row" id="kpis"></div>
+<div class="card"><h2>⚠️ Expire bientôt</h2><div id="expList"></div></div>
+<div class="card"><h2>📉 Stock faible</h2><div id="lowList"></div></div>
+</div>
+
+<div id="tab-stock" class="tab">
+<div class="card">
+<h2>➕ Ajouter un médicament</h2>
+<input id="mName" placeholder="Nom du médicament *">
+<div class="row">
+<input id="mPrice" type="number" step="0.01" placeholder="Prix de vente *">
+<input id="mCost" type="number" step="0.01" placeholder="Prix d'achat">
+</div>
+<div class="row">
+<input id="mQty" type="number" placeholder="Quantité *">
+<input id="mExpiry" type="date">
+</div>
+<input id="mBarcode" placeholder="Code-barres">
+<input id="mCat" placeholder="Catégorie">
+<button class="btn b-blue" onclick="addMed()">Ajouter</button>
+</div>
+<div class="card">
+<h2>📦 Liste des médicaments</h2>
+<input id="search" placeholder="Rechercher..." oninput="renderStock()">
+<div id="stockList"></div>
+</div>
+</div>
+
+<div id="tab-pos" class="tab">
+<div class="card">
+<h2>🛒 Choisir les médicaments</h2>
+<input id="posSearch" placeholder="Rechercher..." oninput="renderPosList()">
+<div id="posList" style="max-height:280px;overflow-y:auto"></div>
+</div>
+<div class="card">
+<h2>🧾 Facture</h2>
+<div id="cartList"></div>
+<div class="total-box">Total : <span id="cartTotal">0.00</span> DH</div>
+<div class="profit-box">💰 Bénéfice : <span id="cartProfit">0.00</span> DH</div>
+<input id="custName" placeholder="Nom du client">
+<select id="payMethod"><option>Espèces</option><option>Carte</option><option>Chèque</option></select>
+<button class="btn b-green" onclick="completeSale()">✅ Finaliser la vente</button>
+<button class="btn b-red" onclick="clearCart()">🗑️ Vider</button>
+</div>
+</div>
+
+<div id="tab-inv" class="tab">
+<div class="card"><h2>🧾 Factures</h2><div id="invoiceList"></div></div>
+</div>
+
+<div id="tab-rep" class="tab">
+<div class="kpi-row" id="repKpis"></div>
+<div class="card"><h2>📈 Ventes des 7 derniers jours</h2><div id="salesChart" style="display:flex;align-items:flex-end;gap:6px;height:150px;padding-top:15px"></div></div>
+<div class="card"><h2>🏆 Top produits</h2><div id="topProducts"></div></div>
+<div class="card">
+<h2>💾 Sauvegarde</h2>
+<button class="btn b-blue" onclick="exportData()">📥 Exporter</button>
+<button class="btn b-orange" onclick="document.getElementById('importFile').click()">📤 Importer</button>
+<input type="file" id="importFile" accept=".json" style="display:none" onchange="importData(event)">
+<button class="btn b-red" onclick="resetAll()">🗑️ Tout supprimer</button>
+</div>
+</div>
+</main>
+
+<nav>
+<button class="active" onclick="showTab('dash',this)"><span class="icon">📊</span>Accueil</button>
+<button onclick="showTab('stock',this)"><span class="icon">📦</span>Stock</button>
+<button onclick="showTab('pos',this)"><span class="icon">🛒</span>Vente</button>
+<button onclick="showTab('inv',this)"><span class="icon">🧾</span>Factures</button>
+<button onclick="showTab('rep',this)"><span class="icon">📈</span>Rapports</button>
+</nav>
+
+<script>
+var state = {
+  users: JSON.parse(localStorage.getItem('ph_users') || 'null') || [{username:'admin', password:'admin123'}],
+  meds: JSON.parse(localStorage.getItem('ph_meds') || '[]'),
+  invs: JSON.parse(localStorage.getItem('ph_invs') || '[]'),
+  cart: []
+};
+
+function save(){
+  localStorage.setItem('ph_users', JSON.stringify(state.users));
+  localStorage.setItem('ph_meds', JSON.stringify(state.meds));
+  localStorage.setItem('ph_invs', JSON.stringify(state.invs));
+}
+
+function doLogin(){
+  var u = document.getElementById('loginUser').value.trim();
+  var p = document.getElementById('loginPass').value;
+  var found = state.users.find(function(x){return x.username===u && x.password===p;});
+  if(!found){alert('Identifiants incorrects');return;}
+  sessionStorage.setItem('ph_current', u);
+  document.getElementById('loginScreen').style.display='none';
+  initApp();
+}
+function logout(){ sessionStorage.removeItem('ph_current'); location.reload(); }
+function checkSession(){
+  var u = sessionStorage.getItem('ph_current');
+  if(u){ document.getElementById('loginScreen').style.display='none'; return true; }
+  return false;
+}
+
+function showTab(name, btn){
+  document.querySelectorAll('.tab').forEach(function(s){s.classList.remove('active');});
+  document.getElementById('tab-'+name).classList.add('active');
+  document.querySelectorAll('nav button').forEach(function(b){b.classList.remove('active');});
+  btn.classList.add('active');
+  if(name==='dash')renderDash();
+  if(name==='stock')renderStock();
+  if(name==='pos')renderPosList();
+  if(name==='inv')renderInv();
+  if(name==='rep')renderRep();
+}
+
+function addMed(){
+  var n=document.getElementById('mName').value.trim();
+  var p=parseFloat(document.getElementById('mPrice').value);
+  var q=parseInt(document.getElementById('mQty').value);
+  if(!n || isNaN(p) || isNaN(q)){alert('Veuillez remplir les champs obligatoires');return;}
+  state.meds.push({
+    id:Date.now(),
+    name:n,
+    price:p,
+    cost:parseFloat(document.getElementById('mCost').value)||0,
+    qty:q,
+    expiry:document.getElementById('mExpiry').value,
+    barcode:document.getElementById('mBarcode').value.trim(),
+    category:document.getElementById('mCat').value.trim()||'Non classé'
+  });
+  save();
+  ['mName','mPrice','mCost','mQty','mExpiry','mBarcode','mCat'].forEach(function(id){document.getElementById(id).value='';});
+  renderStock(); renderDash();
+}
+function delMed(id){
+  if(!confirm('Supprimer ce médicament ?'))return;
+  state.meds = state.meds.filter(function(m){return m.id!==id;});
+  save(); renderStock(); renderDash();
+}
+function editQty(id){
+  var m = state.meds.find(function(x){return x.id===id;});
+  var v = prompt('Nouvelle quantité :', m.qty);
+  if(v===null)return;
+  var q = parseInt(v);
+  if(isNaN(q)||q<0){alert('Quantité invalide');return;}
+  m.qty = q; save(); renderStock(); renderDash();
+}
+function daysExp(e){
+  if(!e)return null;
+  var t = new Date(); t.setHours(0,0,0,0);
+  return Math.floor((new Date(e)-t)/86400000);
+}
+function renderStock(){
+  var q=(document.getElementById('search').value||'').toLowerCase();
+  var list=state.meds.filter(function(m){return m.name.toLowerCase().indexOf(q)>=0;});
+  var div=document.getElementById('stockList');
+  if(list.length===0){div.innerHTML='<div class="empty">Aucun médicament</div>';return;}
+  div.innerHTML = list.map(function(m){
+    var d=daysExp(m.expiry);
+    var b='<span class="badge badge-ok">OK</span>';
+    if(m.qty<10)b='<span class="badge badge-danger">Stock faible</span>';
+    if(d!==null && d<0)b='<span class="badge badge-danger">Expiré</span>';
+    else if(d!==null && d<30)b='<span class="badge badge-warn">Expire bientôt</span>';
+    return '<div class="med-item"><div class="info"><div class="name">'+m.name+'</div><div class="meta">'+m.price.toFixed(2)+' DH | Qté: '+m.qty+'</div></div>'+b+'<button class="btn b-orange b-sm" onclick="editQty('+m.id+')">✏️</button><button class="btn b-red b-sm" onclick="delMed('+m.id+')">🗑️</button></div>';
+  }).join('');
+}
+function renderDash(){
+  var low = state.meds.filter(function(m){return m.qty<10;});
+  var exp = state.meds.filter(function(m){var d=daysExp(m.expiry);return d!==null && d>=0 && d<30;});
+  var today = new Date().toISOString().split('T')[0];
+  var ti = state.invs.filter(function(i){return i.date.indexOf(today)===0;});
+  var ts = ti.reduce(function(s,i){return s+i.total;},0);
+  var tp = ti.reduce(function(s,i){return s+(i.profit||0);},0);
+  document.getElementById('stTotal').textContent = state.meds.length;
+  document.getElementById('stLow').textContent = low.length;
+  document.getElementById('stSales').textContent = ts.toFixed(0);
+  document.getElementById('stProfit').textContent = tp.toFixed(0);
+  var sv = state.meds.reduce(function(s,m){return s+m.cost*m.qty;},0);
+  var ss = state.meds.reduce(function(s,m){return s+m.price*m.qty;},0);
+  document.getElementById('kpis').innerHTML =
+    '<div class="kpi"><div class="label">Ventes du jour</div><div class="value">'+ts.toFixed(2)+' DH</div></div>'+
+    '<div class="kpi green"><div class="label">Bénéfices du jour</div><div class="value">'+tp.toFixed(2)+' DH</div></div>'+
+    '<div class="kpi orange"><div class="label">Valeur du stock</div><div class="value">'+sv.toFixed(0)+' DH</div></div>'+
+    '<div class="kpi purple"><div class="label">Valeur de vente</div><div class="value">'+ss.toFixed(0)+' DH</div></div>';
+  document.getElementById('expList').innerHTML = exp.length===0?'<div class="empty">✅ Aucun</div>':exp.map(function(m){return '<div class="med-item"><div class="info"><div class="name">'+m.name+'</div><div class="meta">'+m.expiry+'</div></div><span class="badge badge-warn">'+daysExp(m.expiry)+' j</span></div>';}).join('');
+  document.getElementById('lowList').innerHTML = low.length===0?'<div class="empty">✅ Stock suffisant</div>':low.map(function(m){return '<div class="med-item"><div class="info"><div class="name">'+m.name+'</div></div><span class="badge badge-danger">'+m.qty+'</span></div>';}).join('');
+}
+function renderPosList(){
+  var q=(document.getElementById('posSearch').value||'').toLowerCase();
+  var list=state.meds.filter(function(m){return m.qty>0 && m.name.toLowerCase().indexOf(q)>=0;});
+  var div=document.getElementById('posList');
+  if(list.length===0){div.innerHTML='<div class="empty">Aucun médicament disponible</div>';return;}
+  div.innerHTML = list.map(function(m){return '<div class="med-item"><div class="info"><div class="name">'+m.name+'</div><div class="meta">'+m.price.toFixed(2)+' DH | Disponible: '+m.qty+'</div></div><button class="btn b-blue b-sm" onclick="addCart('+m.id+')">➕</button></div>';}).join('');
+}
+function addCart(id){
+  var m=state.meds.find(function(x){return x.id===id;});
+  var c=state.cart.find(function(x){return x.id===id;});
+  if(c){if(c.qty>=m.qty){alert('Stock insuffisant');return;} c.qty++;}
+  else state.cart.push({id:id,name:m.name,price:m.price,cost:m.cost,qty:1});
+  renderCart();
+}
+function renderCart(){
+  if(state.cart.length===0){
+    document.getElementById('cartList').innerHTML='<div class="empty">Panier vide</div>';
+    document.getElementById('cartTotal').textContent='0.00';
+    document.getElementById('cartProfit').textContent='0.00';
+    return;
+  }
+  document.getElementById('cartList').innerHTML = state.cart.map(function(c){
+    return '<div class="med-item"><div class="info"><div class="name">'+c.name+' × '+c.qty+'</div></div><div style="color:#0ea5e9;font-weight:bold">'+(c.price*c.qty).toFixed(2)+' DH</div><button class="btn b-red b-sm" onclick="rmCart('+c.id+')">✖</button></div>';
+  }).join('');
+  var t=state.cart.reduce(function(s,c){return s+c.price*c.qty;},0);
+  var p=state.cart.reduce(function(s,c){return s+(c.price-c.cost)*c.qty;},0);
+  document.getElementById('cartTotal').textContent=t.toFixed(2);
+  document.getElementById('cartProfit').textContent=p.toFixed(2);
+}
+function rmCart(id){
+  var c=state.cart.find(function(x){return x.id===id;});
+  if(!c)return;
+  c.qty--; if(c.qty<=0)state.cart=state.cart.filter(function(x){return x.id!==id;});
+  renderCart();
+}
+function clearCart(){
+  if(state.cart.length===0)return;
+  if(!confirm('Vider le panier ?'))return;
+  state.cart=[]; renderCart();
+}
+function completeSale(){
+  if(state.cart.length===0){alert('Panier vide');return;}
+  var t=state.cart.reduce(function(s,c){return s+c.price*c.qty;},0);
+  var p=state.cart.reduce(function(s,c){return s+(c.price-c.cost)*c.qty;},0);
+  var inv={id:Date.now(),number:'INV-'+String(state.invs.length+1).padStart(4,'0'),date:new Date().toISOString(),customer:document.getElementById('custName').value.trim()||'Client',payment:document.getElementById('payMethod').value,items:JSON.parse(JSON.stringify(state.cart)),total:t,profit:p};
+  state.cart.forEach(function(c){var m=state.meds.find(function(x){return x.id===c.id;});m.qty-=c.qty;});
+  state.invs.unshift(inv); save(); state.cart=[];
+  renderCart(); document.getElementById('custName').value='';
+  renderPosList(); renderDash();
+  alert('✅ Vente enregistrée : '+t.toFixed(2)+' DH');
+}
+function renderInv(){
+  var div=document.getElementById('invoiceList');
+  if(state.invs.length===0){div.innerHTML='<div class="empty">Aucune facture</div>';return;}
+  div.innerHTML = state.invs.map(function(i){
+    return '<div class="invoice-card"><div class="top"><div><div class="num">'+i.number+'</div><div style="font-size:.75rem;color:#64748b">'+new Date(i.date).toLocaleString('fr-FR')+'</div><div style="font-size:.8rem">'+i.customer+' | '+i.payment+'</div></div><div class="total">'+i.total.toFixed(2)+' DH</div></div><div style="font-size:.78rem;line-height:1.6;margin-top:6px;padding-top:6px;border-top:1px dashed #cbd5e1">'+i.items.map(function(x){return '• '+x.name+' × '+x.qty+' = '+(x.price*x.qty).toFixed(2)+' DH';}).join('<br>')+'</div></div>';
+  }).join('');
+}
+function renderRep(){
+  var today=new Date().toISOString().split('T')[0];
+  var ti=state.invs.filter(function(i){return i.date.indexOf(today)===0;});
+  var ts=ti.reduce(function(s,i){return s+i.total;},0);
+  document.getElementById('repKpis').innerHTML='<div class="kpi"><div class="label">Ventes du jour</div><div class="value">'+ts.toFixed(2)+' DH</div></div><div class="kpi green"><div class="label">Nombre de factures</div><div class="value">'+ti.length+'</div></div><div class="kpi orange"><div class="label">Total général</div><div class="value">'+state.invs.reduce(function(s,i){return s+i.total;},0).toFixed(2)+' DH</div></div><div class="kpi purple"><div class="label">Toutes factures</div><div class="value">'+state.invs.length+'</div></div>';
+  var days=[];
+  for(var i=6;i>=0;i--){
+    var d=new Date(); d.setDate(d.getDate()-i);
+    var key=d.toISOString().split('T')[0];
+    var tot=state.invs.filter(function(inv){return inv.date.indexOf(key)===0;}).reduce(function(s,inv){return s+inv.total;},0);
+    days.push({label:d.toLocaleDateString('fr-FR',{weekday:'short'}),total:tot});
+  }
+  var max=Math.max.apply(null,days.map(function(d){return d.total;}))||1;
+  document.getElementById('salesChart').innerHTML=days.map(function(d){
+    return '<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;height:100%;justify-content:flex-end"><div style="width:100%;background:#0ea5e9;border-radius:5px 5px 0 0;height:'+(d.total/max*100)+'%"></div><div style="font-size:.65rem;color:#64748b">'+d.label+'</div></div>';
+  }).join('');
+}
+function exportData(){
+  var d=JSON.stringify({meds:state.meds,invs:state.invs},null,2);
+  var b=new Blob([d],{type:'application/json'});
+  var a=document.createElement('a');
+  a.href=URL.createObjectURL(b);
+  a.download='pharmacie_backup.json';
+  a.click();
+}
+function importData(e){
+  var f=e.target.files[0]; if(!f)return;
+  var r=new FileReader();
+  r.onload=function(ev){
+    try{
+      var d=JSON.parse(ev.target.result);
+      if(!confirm('Remplacer les données ?'))return;
+      state.meds=d.meds||d.medicines||[];
+      state.invs=d.invs||d.invoices||[];
+      save(); renderDash(); renderStock();
+      alert('✅ Données importées');
+    }catch(err){alert('Fichier invalide');}
+  };
+  r.readAsText(f);
+}
+function resetAll(){
+  if(!confirm('Supprimer toutes les données ?'))return;
+  localStorage.clear(); location.reload();
+}
+function initApp(){ renderDash(); renderCart(); }
+
+if(!checkSession()) document.getElementById('loginScreen').style.display='flex';
+</script>
+</body>
+</html>
