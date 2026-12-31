@@ -24,7 +24,14 @@ jobs:
         java-version: '17'
 
     - name: Setup Android SDK
-      uses: android-actions/setup-android@v3
+      run: |
+        mkdir -p $ANDROID_HOME/cmdline-tools
+        cd $ANDROID_HOME/cmdline-tools
+        wget -q https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip -O cmdline.zip
+        unzip -q cmdline.zip
+        mv cmdline-tools latest
+        yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses > /dev/null 2>&1 || true
+        $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "platform-tools" "platforms;android-34" "build-tools;34.0.0" > /dev/null 2>&1 || true
 
     - name: Install dependencies
       run: |
@@ -32,12 +39,10 @@ jobs:
         npm install -g @capacitor/cli
 
     - name: Add Android platform
-      run: |
-        npx cap add android
+      run: npx cap add android
 
     - name: Sync Capacitor
-      run: |
-        npx cap sync android
+      run: npx cap sync android
 
     - name: Build APK
       run: |
