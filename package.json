@@ -1,1 +1,16 @@
-
+{
+  "name": "pharmacie-app",
+  "version": "1.0.0",
+  "description": "Ma Pharmacie Pro",
+  "scripts": {
+    "build": "echo 'Ready'"
+  },
+  "dependencies": {
+    "@capacitor/android": "^5.5.0",
+    "@capacitor/core": "^5.5.0",
+    "@capacitor/cli": "^5.5.0"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "^2.0.5"
+  }
+}
